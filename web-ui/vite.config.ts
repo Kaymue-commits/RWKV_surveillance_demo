@@ -12,5 +12,14 @@ export default defineConfig({
   preview: {
     host: true,
     port: 5174,
+  },  
+  //添加代理
+  proxy: {
+    '/api': {
+      target: 'http://localhost:8081',
+      changeOrigin: true,
+      secure: false,
+      rewrite: (path) => path.replace(/^\/api/, ''),
+    },
   },
 })

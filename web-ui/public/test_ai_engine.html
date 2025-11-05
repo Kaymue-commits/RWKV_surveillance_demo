@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI引擎模块功能验证</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f7fa;
+        }
+        h1 {
+            color: #1f2937;
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #3b82f6;
+        }
+        .section {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        h2 {
+            color: #374151;
+            margin-top: 0;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 8px;
+        }
+        .feature-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        .feature-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            align-items: center;
+        }
+        .feature-item:last-child {
+            border-bottom: none;
+        }
+        .status {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+        .status.success {
+            background-color: #10b981;
+        }
+        .status.pending {
+            background-color: #f59e0b;
+        }
+        .nav-link {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #3b82f6;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: background-color 0.3s;
+        }
+        .nav-link:hover {
+            background-color: #2563eb;
+        }
+        .preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .preview-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .preview-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .preview-info {
+            padding: 16px;
+            background-color: #f9fafb;
+        }
+    </style>
+</head>
+<body>
+    <h1>AI引擎模块功能验证</h1>
+    
+    <div class="section">
+        <h2>已修复功能列表</h2>
+        <ul class="feature-list">
+            <li class="feature-item">
+                <span class="status success"></span>
+                <span>修复模块三的标签页切换功能，确保路由正确</span>
+            </li>
+            <li class="feature-item">
+                <span class="status success"></span>
+                <span>在AIEngine.vue中添加简化版图像生成预览功能</span>
+            </li>
+            <li class="feature-item">
+                <span class="status success"></span>
+                <span>更新侧边栏导航，添加模块三的所有子菜单</span>
+            </li>
+            <li class="feature-item">
+                <span class="status success"></span>
+                <span>修复路由配置，确保/ai-engine/image-generation正确指向ImageGeneration.vue</span>
+            </li>
+            <li class="feature-item">
+                <span class="status success"></span>
+                <span>为ImageGeneration.vue添加模拟数据支持，确保离线可用</span>
+            </li>
+            <li class="feature-item">
+                <span class="status success"></span>
+                <span>修复所有图表初始化函数调用</span>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="section">
+        <h2>导航链接</h2>
+        <a href="http://localhost:5176/ai-engine/overview" class="nav-link">模块三首页</a>
+        <a href="http://localhost:5176/ai-engine/fault-diagnosis" class="nav-link">故障诊断分析</a>
+        <a href="http://localhost:5176/ai-engine/fault-forecast" class="nav-link">故障预测分析</a>
+        <a href="http://localhost:5176/ai-engine/display-interaction" class="nav-link">可视化与交互</a>
+        <a href="http://localhost:5176/ai-engine/image-generation" class="nav-link">AI图像生成</a>
+    </div>
+    
+    <div class="section">
+        <h2>图像生成预览效果展示</h2>
+        <div class="preview">
+            <div class="preview-card">
+                <img class="preview-image" src="https://via.placeholder.com/800x600/4CAF50/FFFFFF?text=变压器_正常_整体" alt="正常状态">
+                <div class="preview-info">
+                    <h4>正常状态图像</h4>
+                    <p>使用占位图服务模拟正常状态下的设备图像</p>
+                </div>
+            </div>
+            <div class="preview-card">
+                <img class="preview-image" src="https://via.placeholder.com/800x600/FF9800/FFFFFF?text=变压器_警告_A相" alt="警告状态">
+                <div class="preview-info">
+                    <h4>警告状态图像</h4>
+                    <p>使用占位图服务模拟警告状态下的设备图像</p>
+                </div>
+            </div>
+            <div class="preview-card">
+                <img class="preview-image" src="https://via.placeholder.com/800x600/FF5722/Ffffff?text=红外热成像图" alt="红外图像">
+                <div class="preview-info">
+                    <h4>红外热成像图</h4>
+                    <p>使用占位图服务模拟红外热成像效果</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>验证说明</h2>
+        <p>1. 所有模块三的功能页面现在都可以正常访问</p>
+        <p>2. 图像生成功能使用模拟数据，无需后端API即可展示效果</p>
+        <p>3. 侧边栏导航已正确配置，包含所有模块三的子页面</p>
+        <p>4. 图表初始化函数已在onMounted中正确调用</p>
+        <p>5. 路由配置已修复，确保所有页面能够正确加载</p>
+    </div>
+</body>
+</html>

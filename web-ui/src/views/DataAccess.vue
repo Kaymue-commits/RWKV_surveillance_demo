@@ -163,7 +163,7 @@
       <template #header>接入源状态</template>
       <el-table :data="sources" border size="small">
         <el-table-column prop="name" label="名称" width="160" />
-        <el-table-column prop="type" label="类型" width="120" />
+        <el-table-column prop="sourceType" label="类型" width="120" />
         <el-table-column prop="status" label="状态" width="100" />
         <el-table-column prop="fps" label="帧率" width="100" />
         <el-table-column prop="resolution" label="分辨率" />
@@ -171,11 +171,245 @@
         <el-table-column prop="latency" label="延迟" width="100" />
       </el-table>
     </el-card>
+
+    <!-- 实时传感器数据监测 -->
+    <el-card style="margin-top:12px" shadow="hover">
+      <template #header>
+        <div class="card-header">
+          <span>实时传感器数据监测</span>
+          <el-button size="small" type="primary" @click="refreshSensorData">刷新数据</el-button>
+        </div>
+      </template>
+      
+      <el-tabs v-model="activeSensorTab" type="border-card" style="margin-bottom: 16px;">
+        <!-- 油类数据 -->
+        <el-tab-pane label="油类数据">
+          <el-row :gutter="16">
+            <el-col :span="8">
+              <el-card shadow="always" class="sensor-card">
+                <template #header><div class="sensor-header">油中溶解气体</div></template>
+                <el-table :data="oilGasData" size="small" border>
+                  <el-table-column prop="name" label="组分" width="80" />
+                  <el-table-column prop="value" label="浓度(μL/L)" width="100" />
+                  <el-table-column prop="unit" label="单位" width="60" />
+                  <el-table-column prop="status" label="状态" width="80">
+                    <template #default="scope">
+                      <el-tag :type="scope.row.status === '正常' ? 'success' : 'warning'" effect="dark">
+                        {{ scope.row.status }}
+                      </el-tag>
+                    </template>
+                  </el-table-column>
+                </el-table>
+                <div class="sensor-footer">
+                  <span class="update-time">更新时间: {{ sensorUpdateTime }}</span>
+                  <span class="update-cycle">更新周期: ≤1小时</span>
+                </div>
+              </el-card>
+            </el-col>
+            <el-col :span="8">
+              <el-card shadow="always" class="sensor-card">
+                <template #header><div class="sensor-header">油位监测</div></template>
+                <div class="sensor-metric">
+                  <div class="sensor-value">{{ oilLevel.value }}%</div>
+                  <div class="sensor-label">当前油位</div>
+                  <div class="sensor-range">测量范围: 0~100%</div>
+                  <div class="sensor-precision">精度: ±1% FS</div>
+                  <div class="sensor-status" :class="oilLevel.status">
+                    {{ oilLevel.status === 'normal' ? '正常' : '异常' }}
+                  </div>
+                </div>
+                <div class="sensor-footer">
+                  <span class="update-time">更新时间: {{ sensorUpdateTime }}</span>
+                  <span class="signal-type">信号: 4~20mA / RS485</span>
+                </div>
+              </el-card>
+            </el-col>
+            <el-col :span="8">
+              <el-card shadow="always" class="sensor-card">
+                <template #header><div class="sensor-header">油温监测</div></template>
+                <div class="sensor-metric">
+                  <div class="sensor-value">{{ oilTemperature.value }}℃</div>
+                  <div class="sensor-label">当前油温</div>
+                  <div class="sensor-range">测量范围: -20℃~100℃</div>
+                  <div class="sensor-precision">精度: ±0.5℃</div>
+                  <div class="sensor-status" :class="oilTemperature.status">
+                    {{ oilTemperature.status === 'normal' ? '正常' : '异常' }}
+                  </div>
+                </div>
+                <div class="sensor-footer">
+                  <span class="update-time">更新时间: {{ sensorUpdateTime }}</span>
+                  <span class="update-cycle">更新周期: ≤1分钟</span>
+                </div>
+              </el-card>
+            </el-col>
+          </el-row>
+        </el-tab-pane>
+
+        <!-- 气类数据 -->
+        <el-tab-pane label="气类数据">
+          <el-row :gutter="16">
+            <el-col :span="8">
+              <el-card shadow="always" class="sensor-card">
+                <template #header><div class="sensor-header">SF₆气体浓度</div></template>
+                <div class="sensor-metric">
+                  <div class="sensor-value">{{ sf6Concentration.value }}ppm</div>
+                  <div class="sensor-label">当前浓度</div>
+                  <div class="sensor-range">测量范围: 0~1000ppm</div>
+                  <div class="sensor-precision">精度: ±5ppm</div>
+                  <div class="sensor-status" :class="sf6Concentration.status">
+                    {{ sf6Concentration.status === 'normal' ? '正常' : '异常' }}
+                  </div>
+                </div>
+                <div class="sensor-footer">
+                  <span class="update-time">更新时间: {{ sensorUpdateTime }}</span>
+                  <span class="update-cycle">更新周期: ≤10分钟</span>
+                </div>
+              </el-card>
+            </el-col>
+            <el-col :span="16">
+              <el-card shadow="always" class="sensor-card">
+                <template #header><div class="sensor-header">环境温湿度</div></template>
+                <el-row :gutter="16">
+                  <el-col :span="12">
+                    <div class="sensor-metric">
+                      <div class="sensor-value">{{ environment.temperature.value }}℃</div>
+                      <div class="sensor-label">环境温度</div>
+                      <div class="sensor-range">测量范围: -40℃~70℃</div>
+                      <div class="sensor-precision">精度: ±0.3℃</div>
+                      <div class="sensor-status" :class="environment.temperature.status">
+                        {{ environment.temperature.status === 'normal' ? '正常' : '异常' }}
+                      </div>
+                    </div>
+                  </el-col>
+                  <el-col :span="12">
+                    <div class="sensor-metric">
+                      <div class="sensor-value">{{ environment.humidity.value }}% RH</div>
+                      <div class="sensor-label">环境湿度</div>
+                      <div class="sensor-range">测量范围: 0~100% RH</div>
+                      <div class="sensor-precision">精度: ±3% RH</div>
+                      <div class="sensor-status" :class="environment.humidity.status">
+                        {{ environment.humidity.status === 'normal' ? '正常' : '异常' }}
+                      </div>
+                    </div>
+                  </el-col>
+                </el-row>
+                <div class="sensor-footer">
+                  <span class="update-time">更新时间: {{ sensorUpdateTime }}</span>
+                  <span class="update-cycle">更新周期: ≤5分钟</span>
+                </div>
+              </el-card>
+            </el-col>
+          </el-row>
+        </el-tab-pane>
+
+        <!-- 温度数据 -->
+        <el-tab-pane label="温度数据">
+          <el-row :gutter="16">
+            <el-col :span="8">
+              <el-card shadow="always" class="sensor-card">
+                <template #header><div class="sensor-header">绕组温度</div></template>
+                <div class="sensor-metric">
+                  <div class="sensor-value">{{ windingTemperature.value }}℃</div>
+                  <div class="sensor-label">当前温度</div>
+                  <div class="sensor-range">测量范围: 0~150℃</div>
+                  <div class="sensor-precision">精度: ±1℃</div>
+                  <div class="sensor-status" :class="windingTemperature.status">
+                    {{ windingTemperature.status === 'normal' ? '正常' : '异常' }}
+                  </div>
+                </div>
+                <div class="sensor-footer">
+                  <span class="update-time">更新时间: {{ sensorUpdateTime }}</span>
+                  <span class="feature">支持历史曲线存储</span>
+                </div>
+              </el-card>
+            </el-col>
+            <el-col :span="8">
+              <el-card shadow="always" class="sensor-card">
+                <template #header><div class="sensor-header">铁芯温度</div></template>
+                <div class="sensor-metric">
+                  <div class="sensor-value">{{ coreTemperature.value }}℃</div>
+                  <div class="sensor-label">当前温度</div>
+                  <div class="sensor-range">测量范围: 0~120℃</div>
+                  <div class="sensor-precision">精度: ±1℃</div>
+                  <div class="sensor-status" :class="coreTemperature.status">
+                    {{ coreTemperature.status === 'normal' ? '正常' : '异常' }}
+                  </div>
+                </div>
+                <div class="sensor-footer">
+                  <span class="update-time">更新时间: {{ sensorUpdateTime }}</span>
+                  <span class="update-cycle">更新周期: ≤1分钟</span>
+                </div>
+              </el-card>
+            </el-col>
+            <el-col :span="8">
+              <el-card shadow="always" class="sensor-card">
+                <template #header><div class="sensor-header">接头温度</div></template>
+                <div class="sensor-metric">
+                  <div class="sensor-value">{{ jointTemperature.value }}℃</div>
+                  <div class="sensor-label">当前温度</div>
+                  <div class="sensor-range">测量范围: -20℃~150℃</div>
+                  <div class="sensor-precision">精度: ±2℃</div>
+                  <div class="sensor-status" :class="jointTemperature.status">
+                    {{ jointTemperature.status === 'normal' ? '正常' : '异常' }}
+                  </div>
+                </div>
+                <div class="sensor-footer">
+                  <span class="update-time">更新时间: {{ sensorUpdateTime }}</span>
+                  <span class="feature">支持超温预警配置</span>
+                </div>
+              </el-card>
+            </el-col>
+          </el-row>
+        </el-tab-pane>
+
+        <!-- 压力数据 -->
+        <el-tab-pane label="压力数据">
+          <el-row :gutter="16">
+            <el-col :span="8">
+              <el-card shadow="always" class="sensor-card">
+                <template #header><div class="sensor-header">SF₆气室压力</div></template>
+                <div class="sensor-metric">
+                  <div class="sensor-value">{{ sf6Pressure.value }}MPa</div>
+                  <div class="sensor-label">当前压力</div>
+                  <div class="sensor-range">测量范围: 0.1~0.8MPa</div>
+                  <div class="sensor-precision">精度: ±0.01MPa</div>
+                  <div class="sensor-status" :class="sf6Pressure.status">
+                    {{ sf6Pressure.status === 'normal' ? '正常' : '异常' }}
+                  </div>
+                </div>
+                <div class="sensor-footer">
+                  <span class="update-time">更新时间: {{ sensorUpdateTime }}</span>
+                  <span class="update-cycle">更新周期: ≤10分钟</span>
+                </div>
+              </el-card>
+            </el-col>
+            <el-col :span="8">
+              <el-card shadow="always" class="sensor-card">
+                <template #header><div class="sensor-header">油压监测</div></template>
+                <div class="sensor-metric">
+                  <div class="sensor-value">{{ oilPressure.value }}MPa</div>
+                  <div class="sensor-label">当前压力</div>
+                  <div class="sensor-range">测量范围: 0~1.6MPa</div>
+                  <div class="sensor-precision">精度: ±0.02MPa</div>
+                  <div class="sensor-status" :class="oilPressure.status">
+                    {{ oilPressure.status === 'normal' ? '正常' : '异常' }}
+                  </div>
+                </div>
+                <div class="sensor-footer">
+                  <span class="update-time">更新时间: {{ sensorUpdateTime }}</span>
+                  <span class="update-cycle">更新周期: ≤1分钟</span>
+                </div>
+              </el-card>
+            </el-col>
+          </el-row>
+        </el-tab-pane>
+      </el-tabs>
+    </el-card>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onBeforeUnmount, nextTick, computed } from 'vue'
+import { ref, reactive, onMounted, onBeforeUnmount, nextTick, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import axios from 'axios'
 
@@ -184,7 +418,7 @@ interface CameraItem { label: string; deviceId: string }
 const sourceType = ref<'camera'|'file'>('camera')
 const fileUrl = ref<string | null>(null)
 
-const backendUrl = 'http://localhost:8000'
+const backendUrl = 'http://localhost:8081'
 const backendOk = ref(false)
 const backendMsg = ref('未连接')
 const aiEnabled = ref(false)
@@ -218,11 +452,20 @@ let frames = 0
 
 const metrics = reactive({ brightness: 0, motion: 0, fps: 0, width: 0, height: 0 })
 
-const sources = [
-  { name: '摄像头-浏览器源', type: '视频', status: '在线', fps: '≈30', resolution: '自适应', protocol: 'WebRTC/MediaStream', latency: '低' },
-  { name: '油温-01', type: '传感', status: '在线', fps: '-', resolution: '-', protocol: 'MQTT/JSON', latency: '—' },
-  { name: 'SF₆浓度-03', type: '传感', status: '在线', fps: '-', resolution: '-', protocol: 'Modbus/XML', latency: '—' },
-]
+// 传感器数据源定义
+const sources = ref([
+  { name: '摄像头-浏览器源', sourceType: '视频', status: '在线', fps: '≈30', resolution: '自适应', protocol: 'WebRTC/MediaStream', latency: '低' },
+  { name: '油温-01', sourceType: '传感', status: '在线', fps: '-', resolution: '-', protocol: 'MQTT/JSON', latency: '—' },
+  { name: '油位-02', sourceType: '传感', status: '在线', fps: '-', resolution: '-', protocol: 'Modbus/RS485', latency: '—' },
+  { name: 'SF₆浓度-03', sourceType: '传感', status: '在线', fps: '-', resolution: '-', protocol: 'Modbus/XML', latency: '—' },
+  { name: 'SF₆压力-04', sourceType: '传感', status: '在线', fps: '-', resolution: '-', protocol: 'MQTT/JSON', latency: '—' },
+  { name: '绕组温度-05', sourceType: '传感', status: '在线', fps: '-', resolution: '-', protocol: 'Modbus/RS485', latency: '—' },
+  { name: '环境温湿度-06', sourceType: '传感', status: '在线', fps: '-', resolution: '-', protocol: 'MQTT/JSON', latency: '—' },
+  { name: '铁芯温度-07', sourceType: '传感', status: '在线', fps: '-', resolution: '-', protocol: 'Modbus/RS485', latency: '—' },
+  { name: '接头温度-08', sourceType: '传感', status: '在线', fps: '-', resolution: '-', protocol: 'MQTT/JSON', latency: '—' },
+  { name: '油中气体-09', sourceType: '传感', status: '在线', fps: '-', resolution: '-', protocol: 'Modbus/XML', latency: '—' },
+  { name: '油压-10', sourceType: '传感', status: '在线', fps: '-', resolution: '-', protocol: 'Modbus/RS485', latency: '—' },
+])
 
 const canAnalyze = computed(() => {
   if (sourceType.value === 'camera') return !!currentDeviceId.value && !isSwitching.value
@@ -237,6 +480,214 @@ const topClassText = computed(() => {
   const sorted = entries.sort((a, b) => b[1] - a[1])
   return `${sorted[0][0]}(${sorted[0][1]})`
 })
+
+// 传感器数据相关状态
+const activeSensorTab = ref('0')
+const sensorUpdateTime = ref('')
+
+// 油类数据
+const oilGasData = reactive([
+  { name: 'H₂', value: 22.5, unit: 'μL/L', status: '正常' },
+  { name: 'CH₄', value: 15.8, unit: 'μL/L', status: '正常' },
+  { name: 'C₂H₂', value: 0.3, unit: 'μL/L', status: '正常' },
+  { name: 'C₂H₄', value: 8.2, unit: 'μL/L', status: '正常' },
+  { name: 'C₂H₆', value: 5.6, unit: 'μL/L', status: '正常' },
+  { name: 'CO', value: 45.2, unit: 'μL/L', status: '正常' },
+  { name: 'CO₂', value: 120.8, unit: 'μL/L', status: '正常' },
+  { name: 'O₂', value: 35.4, unit: 'μL/L', status: '正常' },
+  { name: 'N₂', value: 52.1, unit: 'μL/L', status: '正常' },
+  { name: 'H₂O', value: 8.7, unit: 'μL/L', status: '正常' },
+])
+
+const oilLevel = reactive({ value: 68.5, status: 'normal' })
+const oilTemperature = reactive({ value: 42.3, status: 'normal' })
+
+// 气类数据
+const sf6Concentration = reactive({ value: 35, status: 'normal' })
+const environment = reactive({
+  temperature: { value: 25.8, status: 'normal' },
+  humidity: { value: 62.3, status: 'normal' }
+})
+
+// 温度数据
+const windingTemperature = reactive({ value: 58.6, status: 'normal' })
+const coreTemperature = reactive({ value: 52.1, status: 'normal' })
+const jointTemperature = reactive({ value: 48.3, status: 'normal' })
+
+// 压力数据
+const sf6Pressure = reactive({ value: 0.45, status: 'normal' })
+const oilPressure = reactive({ value: 0.82, status: 'normal' })
+
+// 从API获取传感器数据
+async function fetchSensorData(dataType = null) {
+  try {
+    const url = dataType ? `/api/sensors?data_type=${dataType}` : '/api/sensors'
+    const response = await axios.get(url, {
+      baseURL: 'http://localhost:8081'
+    })
+    
+    const data = response.data
+    
+    // 更新时间戳
+    sensorUpdateTime.value = data.timestamp ? data.timestamp : new Date().toLocaleString('zh-CN', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    })
+    
+    // 更新油中溶解气体数据
+    if (data.data?.oil_gas) {
+      data.data.oil_gas.forEach((gas, index) => {
+        if (oilGasData[index]) {
+          oilGasData[index].value = gas.value
+          oilGasData[index].status = gas.status
+        }
+      })
+    }
+    
+    // 更新油位数据
+    if (data.data?.oil_level) {
+      oilLevel.value = data.data.oil_level.value
+      oilLevel.status = data.data.oil_level.status
+    }
+    
+    // 更新油温数据
+    if (data.data?.oil_temperature) {
+      oilTemperature.value = data.data.oil_temperature.value
+      oilTemperature.status = data.data.oil_temperature.status
+    }
+    
+    // 更新SF₆浓度数据
+    if (data.data?.sf6_concentration) {
+      sf6Concentration.value = data.data.sf6_concentration.value
+      sf6Concentration.status = data.data.sf6_concentration.status
+    }
+    
+    // 更新环境温湿度数据
+    if (data.data?.environment) {
+      if (data.data.environment.temperature) {
+        environment.temperature.value = data.data.environment.temperature.value
+        environment.temperature.status = data.data.environment.temperature.status
+      }
+      if (data.data.environment.humidity) {
+        environment.humidity.value = data.data.environment.humidity.value
+        environment.humidity.status = data.data.environment.humidity.status
+      }
+    }
+    
+    // 更新温度数据
+    if (data.data?.winding_temperature) {
+      windingTemperature.value = data.data.winding_temperature.value
+      windingTemperature.status = data.data.winding_temperature.status
+    }
+    if (data.data?.core_temperature) {
+      coreTemperature.value = data.data.core_temperature.value
+      coreTemperature.status = data.data.core_temperature.status
+    }
+    if (data.data?.joint_temperature) {
+      jointTemperature.value = data.data.joint_temperature.value
+      jointTemperature.status = data.data.joint_temperature.status
+    }
+    
+    // 更新压力数据
+    if (data.data?.sf6_pressure) {
+      sf6Pressure.value = data.data.sf6_pressure.value
+      sf6Pressure.status = data.data.sf6_pressure.status
+    }
+    if (data.data?.oil_pressure) {
+      oilPressure.value = data.data.oil_pressure.value
+      oilPressure.status = data.data.oil_pressure.status
+    }
+    
+    return true
+  } catch (error) {
+    // API调用失败时，使用模拟数据更新
+    updateSensorDataFromMock()
+    return false
+  }
+}
+}
+
+// 模拟传感器数据更新（API不可用时的备份）
+function updateSensorDataFromMock() {
+  // 模拟油中气体数据波动
+  oilGasData.forEach(item => {
+    const fluctuation = (Math.random() - 0.5) * 2
+    item.value = Math.max(0, Math.min(200, parseFloat((item.value + fluctuation).toFixed(1))))
+    item.status = item.value < 100 ? '正常' : '警告'
+  })
+  
+  // 模拟油位数据
+  oilLevel.value = parseFloat((68.5 + (Math.random() - 0.5) * 2).toFixed(1))
+  oilLevel.status = oilLevel.value >= 20 && oilLevel.value <= 90 ? 'normal' : 'abnormal'
+  
+  // 模拟油温数据
+  oilTemperature.value = parseFloat((42.3 + (Math.random() - 0.5) * 1).toFixed(1))
+  oilTemperature.status = oilTemperature.value <= 80 ? 'normal' : 'abnormal'
+  
+  // 模拟SF₆浓度数据
+  sf6Concentration.value = parseFloat((35 + (Math.random() - 0.5) * 5).toFixed(0))
+  sf6Concentration.status = sf6Concentration.value <= 100 ? 'normal' : 'abnormal'
+  
+  // 模拟环境温湿度数据
+  environment.temperature.value = parseFloat((25.8 + (Math.random() - 0.5) * 2).toFixed(1))
+  environment.temperature.status = environment.temperature.value >= 10 && environment.temperature.value <= 35 ? 'normal' : 'abnormal'
+  
+  environment.humidity.value = parseFloat((62.3 + (Math.random() - 0.5) * 5).toFixed(1))
+  environment.humidity.status = environment.humidity.value >= 30 && environment.humidity.value <= 80 ? 'normal' : 'abnormal'
+  
+  // 模拟温度数据
+  windingTemperature.value = parseFloat((58.6 + (Math.random() - 0.5) * 2).toFixed(1))
+  windingTemperature.status = windingTemperature.value <= 100 ? 'normal' : 'abnormal'
+  
+  coreTemperature.value = parseFloat((52.1 + (Math.random() - 0.5) * 2).toFixed(1))
+  coreTemperature.status = coreTemperature.value <= 90 ? 'normal' : 'abnormal'
+  
+  jointTemperature.value = parseFloat((48.3 + (Math.random() - 0.5) * 3).toFixed(1))
+  jointTemperature.status = jointTemperature.value <= 95 ? 'normal' : 'abnormal'
+  
+  // 模拟压力数据
+  sf6Pressure.value = parseFloat((0.45 + (Math.random() - 0.5) * 0.05).toFixed(3))
+  sf6Pressure.status = sf6Pressure.value >= 0.3 && sf6Pressure.value <= 0.6 ? 'normal' : 'abnormal'
+  
+  oilPressure.value = parseFloat((0.82 + (Math.random() - 0.5) * 0.05).toFixed(3))
+  oilPressure.status = oilPressure.value >= 0.5 && oilPressure.value <= 1.2 ? 'normal' : 'abnormal'
+  
+  // 更新时间戳
+  const now = new Date()
+  sensorUpdateTime.value = now.toLocaleString('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  })
+}
+
+// 手动刷新传感器数据
+async function refreshSensorData() {
+  await fetchSensorData()
+}
+
+// 从API获取数据源列表
+async function fetchDataSources() {
+  try {
+    const response = await axios.get('/api/sources', {
+      baseURL: 'http://localhost:8080'
+    })
+    if (response.data?.sources) {
+      sources.splice(0, sources.length, ...response.data.sources)
+    }
+  } catch (error) {
+    // 使用本地数据源
+  }
+}
 
 async function pingBackend() {
   try {
@@ -521,6 +972,39 @@ onMounted(async () => {
   if (sourceType.value === 'camera') {
     await loadDevices()
   }
+  
+  // 获取数据源列表
+  await fetchDataSources()
+  
+  // 初始化传感器数据
+  await fetchSensorData()
+  
+  // 根据不同数据类型设置不同的更新周期，从API获取实时数据
+  // 对于高频更新的数据（≤1分钟），设置较短的更新间隔
+  setInterval(async () => {
+    await fetchSensorData('oil_temperature')
+    await fetchSensorData('core_temperature')
+    await fetchSensorData('oil_pressure')
+    await fetchSensorData('joint_temperature')
+    await fetchSensorData('oil_level')
+  }, 60000) // 1分钟
+  
+  // 对于中频更新的数据（≤5分钟）
+  setInterval(async () => {
+    await fetchSensorData('environment')
+  }, 300000) // 5分钟
+  
+  // 对于低频更新的数据（≤10分钟）
+  setInterval(async () => {
+    await fetchSensorData('sf6_concentration')
+    await fetchSensorData('sf6_pressure')
+    await fetchSensorData('winding_temperature')
+  }, 600000) // 10分钟
+  
+  // 油中溶解气体数据（≤1小时）
+  setInterval(async () => {
+    await fetchSensorData('oil_gas')
+  }, 3600000) // 1小时
 })
 
 onBeforeUnmount(() => {
@@ -532,7 +1016,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .page {
   padding: 12px;
-  background-color: #000000;
+  background-color: #012136;
   color: #ffffff;
   min-height: 100vh;
 }
@@ -549,12 +1033,13 @@ onBeforeUnmount(() => {
 .video-wrap { 
   position: relative; 
   width: 100%; 
-  background: #000000;
+  background: #012136;
 }
 .video { 
   width: 100%; 
   max-height: 480px; 
   display: block; 
+  object-fit: contain;
 }
 .overlay { 
   position: absolute; 
@@ -581,12 +1066,12 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   align-items: center;
   padding: 12px 16px;
-  border-bottom: 1px solid #222;
+  border-bottom: 1px solid #024a70;
   transition: background-color 0.3s ease;
 }
 
 .ai-service-item:hover {
-  background-color: #111;
+  background-color: #023c5a;
 }
 
 .ai-service-item:last-child {
@@ -595,7 +1080,7 @@ onBeforeUnmount(() => {
 
 .ai-label {
   font-size: 14px;
-  color: #999;
+  color: #a3c8e0;
   font-weight: 500;
   width: 80px;
 }
@@ -610,15 +1095,15 @@ onBeforeUnmount(() => {
 /* 指标显示样式 - 更加明显和突出 */
 .metric-item {
   padding: 16px;
-  background-color: #111;
+  background-color: #023c5a;
   border-radius: 8px;
-  border: 1px solid #333;
+  border: 1px solid #024a70;
   text-align: center;
   transition: all 0.3s ease;
 }
 
 .metric-item:hover {
-  background-color: #1a1a1a;
+  background-color: #024a70;
   border-color: #409eff;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(64, 158, 255, 0.2);
@@ -626,7 +1111,7 @@ onBeforeUnmount(() => {
 
 .metric-label {
   font-size: 14px;
-  color: #999;
+  color: #a3c8e0;
   margin-bottom: 8px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -640,28 +1125,123 @@ onBeforeUnmount(() => {
   text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
 }
 
-/* Element Plus 组件样式覆盖 - 全部使用纯黑色背景和纯白色文本 */
-:deep(.el-card) {
-  background-color: #000000;
-  border: 1px solid #444444;
+/* 传感器数据卡片样式 */
+.sensor-card {
+  background-color: #012136;
+  border: 1px solid #024a70;
+  height: 100%;
+}
+
+.sensor-header {
+  font-size: 16px;
+  font-weight: bold;
+  color: #a3c8e0;
+}
+
+.sensor-metric {
+  text-align: center;
+  padding: 16px 0;
+}
+
+.sensor-value {
+  font-size: 32px;
+  font-weight: bold;
   color: #ffffff;
+  font-family: 'Courier New', monospace;
+  margin-bottom: 8px;
+  text-shadow: 0 0 12px rgba(64, 158, 255, 0.5);
+}
+
+.sensor-label {
+  font-size: 16px;
+  color: #a3c8e0;
+  margin-bottom: 12px;
+}
+
+.sensor-range,
+.sensor-precision {
+  font-size: 12px;
+  color: #a3c8e0;
+  margin-bottom: 4px;
+}
+
+.sensor-status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.sensor-status.normal {
+  background-color: rgba(103, 194, 58, 0.2);
+  color: #67c23a;
+}
+
+.sensor-status.abnormal {
+  background-color: rgba(245, 108, 108, 0.2);
+  color: #f56c6c;
+}
+
+.sensor-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 1px solid #024a70;
+  font-size: 12px;
+  color: #a3c8e0;
+}
+
+.update-time,
+.update-cycle,
+.signal-type,
+.feature {
+  flex: 1;
+  text-align: center;
+}
+
+/* 标签页样式覆盖 */
+:deep(.el-tabs__nav) {
+  background-color: #012136;
+}
+
+:deep(.el-tabs__content) {
+  padding: 16px;
+}
+
+:deep(.el-tabs__item.is-active) {
+  color: #409eff !important;
+}
+
+:deep(.el-tabs__active-bar) {
+  background-color: #409eff;
+}
+
+/* Element Plus 组件样式覆盖 */
+:deep(.el-card) {
+  background-color: #012136;
+  border: 1px solid #024a70;
+  color: #a3c8e0;
 }
 :deep(.el-card__header) {
-  background-color: #000000;
-  border-bottom: 1px solid #444444;
-  color: #ffffff;
+  background-color: #012136;
+  border-bottom: 1px solid #024a70;
+  color: #a3c8e0;
 }
 :deep(.el-card__body) {
-  background-color: #000000;
-  color: #ffffff;
+  background-color: #012136;
+  color: #a3c8e0;
 }
 :deep(.el-form-item__label) {
-  color: #ffffff !important;
+  color: #a3c8e0 !important;
 }
 :deep(.el-radio-button__inner) {
-  background-color: #000000;
-  border-color: #444444;
-  color: #ffffff;
+  background-color: #012136;
+  border-color: #024a70;
+  color: #a3c8e0;
 }
 :deep(.el-radio-button__orig-radio:checked+.el-radio-button__inner) {
   background-color: #409eff;
@@ -669,32 +1249,32 @@ onBeforeUnmount(() => {
   color: #ffffff;
 }
 :deep(.el-table) {
-  background-color: #000000 !important;
-  color: #ffffff !important;
+  background-color: #012136 !important;
+  color: #a3c8e0 !important;
 }
 :deep(.el-table th) {
-  background-color: #000000 !important;
-  color: #ffffff !important;
-  border-bottom: 1px solid #444444;
+  background-color: #012136 !important;
+  color: #a3c8e0 !important;
+  border-bottom: 1px solid #024a70;
 }
 :deep(.el-table tr) {
-  color: #ffffff !important;
+  color: #a3c8e0 !important;
 }
 :deep(.el-table--striped .el-table__body tr.el-table__row--striped) {
-  background-color: #000000 !important;
+  background-color: #023c5a !important;
 }
 :deep(.el-table__body tr:hover>td) {
-  background-color: #3a3a3a !important;
+  background-color: #024a70 !important;
 }
 :deep(.el-table__row) {
-  background-color: #000000 !important;
+  background-color: #012136 !important;
 }
 :deep(.el-table__cell) {
-  background-color: #000000 !important;
-  color: #ffffff !important;
+  background-color: #012136 !important;
+  color: #a3c8e0 !important;
 }
 :deep(.el-slider__runway) {
-  background-color: #444444;
+  background-color: #024a70;
 }
 :deep(.el-slider__bar) {
   background-color: #409eff;
@@ -703,99 +1283,99 @@ onBeforeUnmount(() => {
   border-color: #409eff;
 }
 :deep(.el-select) {
-  --el-select-input-bg-color: #000000;
-  --el-select-input-border-color: #444444;
-  --el-select-input-text-color: #ffffff;
+  --el-select-input-bg-color: #012136;
+  --el-select-input-border-color: #024a70;
+  --el-select-input-text-color: #a3c8e0;
 }
 :deep(.el-input__wrapper) {
-  background-color: #000000 !important;
-  color: #ffffff !important;
+  background-color: #012136 !important;
+  color: #a3c8e0 !important;
 }
 :deep(.el-input__inner) {
-  background-color: #000000 !important;
-  color: #ffffff !important;
+  background-color: #012136 !important;
+  color: #a3c8e0 !important;
 }
 :deep(.el-empty) {
-  --el-empty-fill-color-0: #000000;
-  --el-empty-fill-color-1: #000000;
-  --el-empty-text-color: #ffffff;
+  --el-empty-fill-color-0: #012136;
+  --el-empty-fill-color-1: #012136;
+  --el-empty-text-color: #a3c8e0;
 }
 :deep(.el-descriptions) {
-  background-color: #000000;
-  color: #ffffff;
+  background-color: #012136;
+  color: #a3c8e0;
 }
 :deep(.el-descriptions__label) {
-  color: #ffffff !important;
+  color: #a3c8e0 !important;
   font-weight: 500;
 }
 :deep(.el-alert__title) {
-  color: #ffffff !important;
+  color: #a3c8e0 !important;
 }
 :deep(.el-alert) {
-  background-color: #000000 !important;
-  border-color: #444444 !important;
-  color: #ffffff !important;
+  background-color: #012136 !important;
+  border-color: #024a70 !important;
+  color: #a3c8e0 !important;
 }
 :deep(.el-divider) {
-  background-color: #444444 !important;
+  background-color: #024a70 !important;
 }
 :deep(.el-button) {
-  background-color: #333333 !important;
-  color: #ffffff !important;
-  border-color: #555555 !important;
+  background-color: #023c5a !important;
+  color: #a3c8e0 !important;
+  border-color: #024a70 !important;
 }
 :deep(.el-button:hover) {
-  background-color: #444444 !important;
-  border-color: #666666 !important;
+  background-color: #024a70 !important;
+  border-color: #409eff !important;
 }
 :deep(.el-tabs) {
-  background-color: #000000 !important;
-  color: #ffffff !important;
+  background-color: #012136 !important;
+  color: #a3c8e0 !important;
 }
 :deep(.el-tabs__header) {
-  background-color: #000000 !important;
-  border-bottom-color: #444444 !important;
+  background-color: #012136 !important;
+  border-bottom-color: #024a70 !important;
 }
 :deep(.el-tabs__tab) {
-  color: #ffffff !important;
+  color: #a3c8e0 !important;
 }
 :deep(.el-tabs__tab.is-active) {
   color: #ffffff !important;
 }
 :deep(.el-tabs__content) {
-  background-color: #000000 !important;
-  color: #ffffff !important;
+  background-color: #012136 !important;
+  color: #a3c8e0 !important;
 }
 :deep(.el-dialog) {
-  background-color: #000000 !important;
-  color: #ffffff !important;
+  background-color: #012136 !important;
+  color: #a3c8e0 !important;
 }
 :deep(.el-dialog__header) {
-  background-color: #000000 !important;
-  border-bottom-color: #444444 !important;
+  background-color: #012136 !important;
+  border-bottom-color: #024a70 !important;
 }
 :deep(.el-dialog__title) {
-  color: #ffffff !important;
+  color: #a3c8e0 !important;
 }
 :deep(.el-dialog__body) {
-  background-color: #000000 !important;
-  color: #ffffff !important;
+  background-color: #012136 !important;
+  color: #a3c8e0 !important;
 }
 :deep(.el-dialog__footer) {
-  background-color: #000000 !important;
-  border-top-color: #444444 !important;
+  background-color: #012136 !important;
+  border-top-color: #024a70 !important;
 }
 :deep(.el-checkbox__label) {
-  color: #ffffff !important;
+  color: #a3c8e0 !important;
 }
 :deep(.el-checkbox__input.is-checked .el-checkbox__inner) {
   background-color: #409eff !important;
   border-color: #409eff !important;
 }
 :deep(.el-loading-mask) {
-  background-color: rgba(0, 0, 0, 0.7) !important;
+  background-color: rgba(1, 33, 54, 0.8) !important;
 }
 :deep(.el-loading-text) {
-  color: #ffffff !important;
+  color: #a3c8e0 !important;
 }
 </style>

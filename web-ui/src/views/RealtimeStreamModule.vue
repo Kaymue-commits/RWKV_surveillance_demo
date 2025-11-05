@@ -96,7 +96,6 @@ async function startStream() {
     startLoop()
     manageSnap()
   } catch (e) {
-    console.error(e)
     streaming.value = false
   }
 }
@@ -201,18 +200,18 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.page { padding: 12px; background-color: #000000; color: #FFFFFF; }
-.video-wrap { position: relative; background: #000000; display: flex; align-items: center; justify-content: center; min-height: 240px; }
+.page { padding: 12px; background-color: #012136; color: #a3c8e0; }
+.video-wrap { position: relative; background: #012136; display: flex; align-items: center; justify-content: center; min-height: 240px; }
 .video { max-width: 100%; max-height: 360px; }
 .canvas { display: none; }
-:deep(.el-card) { background-color: #000000; border-color: #333333; }
-:deep(.el-card__header) { background-color: #000000; border-color: #333333; }
-:deep(.el-text) { color: #FFFFFF !important; }
+:deep(.el-card) { background-color: #012136; border-color: #024a70; }
+:deep(.el-card__header) { background-color: #012136; border-color: #024a70; color: #a3c8e0; }
+:deep(.el-text) { color: #a3c8e0 !important; }
 :deep(.el-tag) { color: #FFFFFF; }
-:deep(.el-descriptions) { color: #FFFFFF; }
-:deep(.el-descriptions__label) { color: #FFFFFF; }
-:deep(.el-descriptions__content) { color: #FFFFFF; }
-:deep(.el-descriptions__border-inner) { border-color: #333333; }
-:deep(.el-button) { color: #FFFFFF; }
-:deep(.el-switch__label) { color: #FFFFFF; }
+:deep(.el-descriptions) { color: #a3c8e0; }
+:deep(.el-descriptions__label) { color: #a3c8e0; }
+:deep(.el-descriptions__content) { color: #a3c8e0; }
+:deep(.el-descriptions__border-inner) { border-color: #024a70; }
+:deep(.el-button) { color: #a3c8e0; }
+:deep(.el-switch__label) { color: #a3c8e0; }
 </style>

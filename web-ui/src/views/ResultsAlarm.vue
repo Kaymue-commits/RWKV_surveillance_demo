@@ -82,6 +82,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.page { padding: 12px; }
+.page { padding: 12px; background-color: #012136; color: #ffffff; }
 .chart { height: 260px; }
 </style>

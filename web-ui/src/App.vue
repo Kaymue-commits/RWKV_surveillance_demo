@@ -40,7 +40,7 @@
     <!-- 详情头部区块 -->
     <div class="detail-header">
       <div class="title-line">
-        <div class="main-title">系统全息档案 - 巡检设备集群</div>
+        <div class="main-title">智能巡检分析系统</div>
         <div class="sub-title">{{ nowText }}</div>
       </div>
       <div class="status-line">
@@ -55,14 +55,14 @@
       <el-aside width="220px" class="aside">
         <el-menu class="side-menu" :default-active="activeMenu" router @select="onSideSelect">
           <el-menu-item index="/dashboard">
-            <el-icon><Monitor /></el-icon>
+            <el-icon class="white-icon"><Monitor /></el-icon>
             <span>电站设备总览</span>
           </el-menu-item>
           <!-- 将模块一改为子菜单结构 -->
           <el-sub-menu index="module-1">
             <template #title>
-              <el-icon><Connection /></el-icon>
-              <span>模块一：数据接入与采集</span>
+              <el-icon class="white-icon"><Connection /></el-icon>
+              <span>数据接入与采集</span>
             </template>
             <el-menu-item index="/data-access">
               <span>总览与接入配置</span>
@@ -76,23 +76,85 @@
             <el-menu-item index="/data-access/stream">
               <span>实时视频流子模块</span>
             </el-menu-item>
+            <el-menu-item index="/data-access/sensor-data">
+              <span>实时传感数据子模块</span>
+            </el-menu-item>
           </el-sub-menu>
-          <!-- 其他模块保持不变 -->
-          <el-menu-item index="/data-fusion">
-            <el-icon><Cpu /></el-icon>
-            <span>模块二：数据融合与预处理</span>
-          </el-menu-item>
-          <el-menu-item index="/ai-engine">
-            <el-icon><MagicStick /></el-icon>
-            <span>模块三：AI分析与诊断引擎</span>
-          </el-menu-item>
-          <el-menu-item index="/storage">
-            <el-icon><Folder /></el-icon>
-            <span>模块四：数据存储与管理</span>
-          </el-menu-item>
+          <!-- 模块二改为子菜单结构 -->
+          <el-sub-menu index="module-2">
+            <template #title>
+              <el-icon class="white-icon"><Cpu /></el-icon>
+              <span>数据融合与预处理</span>
+            </template>
+            <el-menu-item index="/data-fusion">
+              <span>总览与配置</span>
+            </el-menu-item>
+            <el-menu-item index="/data-fusion/spatial-temporal">
+              <span>时空对齐</span>
+            </el-menu-item>
+            <el-menu-item index="/data-fusion/feature-extraction">
+              <span>特征提取与融合</span>
+            </el-menu-item>
+            <el-menu-item index="/data-fusion/data-storage">
+              <span>数据存储与交互</span>
+            </el-menu-item>
+            <el-menu-item index="/data-fusion/requirements">
+              <span>数据融合技术要求</span>
+            </el-menu-item>
+          </el-sub-menu>
+          <!-- 模块三改为子菜单结构 -->
+          <el-sub-menu index="module-3">
+            <template #title>
+              <el-icon class="white-icon"><MagicStick /></el-icon>
+              <span>AI分析与诊断引擎</span>
+            </template>
+            <el-menu-item index="/ai-engine/overview">
+              <span>AI引擎总览</span>
+            </el-menu-item>
+            <el-menu-item index="/ai-engine/fault-diagnosis">
+              <span>变压器故障诊断</span>
+            </el-menu-item>
+            <el-menu-item index="/ai-engine/fault-forecast">
+              <span>故障预测</span>
+            </el-menu-item>
+            <el-menu-item index="/ai-engine/display-interaction">
+              <span>展示与交互</span>
+            </el-menu-item>
+            <el-menu-item index="/ai-engine/image-generation">
+              <span>图像生成</span>
+            </el-menu-item>
+            <el-menu-item index="/ai-engine/model-management">
+              <span>模型管理与配置</span>
+            </el-menu-item>
+            <el-menu-item index="/ai-engine/inference-service">
+              <span>推理服务接口</span>
+            </el-menu-item>
+            <el-menu-item index="/ai-engine/performance-monitor">
+              <span>性能监控与优化</span>
+            </el-menu-item>
+          </el-sub-menu>
+          <!-- 模块四改为子菜单结构 -->
+          <el-sub-menu index="module-4">
+            <template #title>
+              <el-icon class="white-icon"><Folder /></el-icon>
+              <span>数据存储与管理</span>
+            </template>
+            <el-menu-item index="/storage">
+              <span>存储管理总览</span>
+            </el-menu-item>
+            <el-menu-item index="/storage/data-hierarchy">
+              <span>数据分层管理</span>
+            </el-menu-item>
+            <el-menu-item index="/storage/retention-policy">
+              <span>数据保留策略</span>
+            </el-menu-item>
+            <el-menu-item index="/storage/backup-restore">
+              <span>备份与恢复机制</span>
+            </el-menu-item>
+          </el-sub-menu>
           <el-menu-item index="/results-alarm">
-            <el-icon><Bell /></el-icon>
-            <span>模块五：结果展示与告警交互</span>
+            <el-icon class="white-icon"><Bell /></el-icon>
+            <span>结果展示与告警交互</span>
           </el-menu-item>
         </el-menu>
       </el-aside>
@@ -145,7 +207,7 @@ watch(() => route.path, (p) => {
 
 function onTopSelect(key: string) {
   if (key === 'overview') router.push('/dashboard')
-  if (key === 'diagnosis') router.push('/ai-engine')
+  if (key === 'diagnosis') router.push('/ai-engine/fault-diagnosis')
   if (key === 'reports') router.push('/results-alarm')
 }
 
@@ -165,41 +227,62 @@ onMounted(() => {
 
 <style scoped>
 /* 主要布局样式 */
-.topbar { height: 60px; background: #000000; color: #ffffff; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid #333; }
+.topbar { height: 60px; background: #012136; color: #ffffff; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid #024a70; }
 .brand { font-weight: bold; font-size: 18px; color: #ffffff; margin-right: 16px; }
 .topmenu { flex: 1; background: transparent; border-bottom: none; margin: 0 40px; }
 .topmenu :deep(.el-menu-item) {
   color: #ffffff;
 }
 .top-actions { display: flex; align-items: center; gap: 10px; }
-.detail-header { background: #000000; padding: 20px; border: 1px solid #333; }
+.detail-header { background: #012136; padding: 20px; border: 1px solid #024a70; }
 .title-line { display: flex; justify-content: space-between; align-items: baseline; }
 .main-title { font-size: 20px; font-weight: bold; color: #ffffff; }
 .sub-title { font-size: 13px; color: #ffffff; }
 .status-line { margin-top: 8px; display: flex; gap: 12px; }
 .content { min-height: calc(100vh - 64px - 120px); }
-.aside { background: #000000; color: #ffffff; border-right: 1px solid #333; }
+.aside { background: #012136; color: #ffffff; border-right: 1px solid #024a70; }
 .side-menu { border-right: none; background: transparent; }
 /* 侧边菜单文本设置为纯白加粗，提高对比度与可读性 */
+.side-menu :deep(.el-sub-menu__title),
+.side-menu :deep(.el-menu-item) {
+  color: #ffffff;
+  font-weight: bold;
+}
+
+/* 统一模块图标为白色显示样式 */
+:deep(.white-icon) {
+  color: #ffffff !important;
+  font-size: 18px;
+}
+
+/* 顶部导航栏图标也使用白色 */
+.topmenu :deep(.el-icon) {
+  color: #ffffff !important;
+}
+
+/* 确保图标在不同背景下都清晰可见 */
+:deep(.el-icon) {
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.3));
+}
 .side-menu :deep(.el-menu-item span),
 .side-menu :deep(.el-sub-menu__title span) { color: #FFFFFF; font-weight: bold; }
 /* 激活项同样保持白色加粗，覆盖默认高亮颜色 */
 .side-menu :deep(.el-menu-item.is-active span) { color: #FFFFFF !important; font-weight: bold !important; }
 .side-menu :deep(.el-menu-item) span { margin-left: 8px; }
-.main { background: #000000; padding: 12px 16px; }
+.main { background: #012136; padding: 12px 16px; }
 
 /* Element Plus 组件样式覆盖 */
 :deep(.el-menu) {
-  background-color: #000000;
+  background-color: #012136;
   color: #ffffff;
 }
 :deep(.el-menu-item) {
   color: #ffffff;
-  background-color: #000000;
+  background-color: #012136;
 }
 :deep(.el-menu-item.is-active) {
   color: #ffffff;
-  background-color: #1a1a1a;
+  background-color: #023c5a;
 }
 :deep(.el-tag) {
   color: #ffffff;
@@ -209,8 +292,8 @@ onMounted(() => {
   --el-switch-off-color: #444;
 }
 :deep(.el-button) {
-  background-color: #333333;
+  background-color: #023c5a;
   color: #ffffff;
-  border-color: #555555;
+  border-color: #024a70;
 }
 </style>

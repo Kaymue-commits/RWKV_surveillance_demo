@@ -138,17 +138,17 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.page { padding: 12px; background-color: #000000; color: #FFFFFF; }
-.preview { min-height: 240px; background: #000000; display: flex; align-items: center; justify-content: center; position: relative; }
+.page { padding: 12px; background-color: #012136; color: #a3c8e0; }
+.preview { min-height: 240px; background: #012136; display: flex; align-items: center; justify-content: center; position: relative; }
 .canvas { max-width: 100%; max-height: 360px; }
-:deep(.el-card) { background-color: #000000; border-color: #333333; }
-:deep(.el-card__header) { background-color: #000000; border-color: #333333; }
-:deep(.el-form-item__label) { color: #FFFFFF; }
-:deep(.el-text) { color: #FFFFFF !important; }
-:deep(.el-empty__text) { color: #FFFFFF; }
+:deep(.el-card) { background-color: #012136; border-color: #024a70; }
+:deep(.el-card__header) { background-color: #012136; border-color: #024a70; color: #a3c8e0; }
+:deep(.el-form-item__label) { color: #a3c8e0; }
+:deep(.el-text) { color: #a3c8e0 !important; }
+:deep(.el-empty__text) { color: #a3c8e0; }
 :deep(.el-tag) { color: #FFFFFF; }
-:deep(.el-descriptions) { color: #FFFFFF; }
-:deep(.el-descriptions__label) { color: #FFFFFF; }
-:deep(.el-descriptions__content) { color: #FFFFFF; }
-:deep(.el-descriptions__border-inner) { border-color: #333333; }
+:deep(.el-descriptions) { color: #a3c8e0; }
+:deep(.el-descriptions__label) { color: #a3c8e0; }
+:deep(.el-descriptions__content) { color: #a3c8e0; }
+:deep(.el-descriptions__border-inner) { border-color: #024a70; }
 </style>

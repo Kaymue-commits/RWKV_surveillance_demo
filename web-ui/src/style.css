@@ -5,7 +5,7 @@
 
   color-scheme: dark;
   color: #ffffff;
-  background-color: #000000;
+  background-color: #012136;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -28,7 +28,7 @@ body {
   place-items: center;
   min-width: 320px;
   min-height: 100vh;
-  background-color: #000000;
+  background-color: #012136;
   color: #ffffff;
 }
 
@@ -39,7 +39,7 @@ body {
 .tree-node,
 .file-tree .node {
   color: #ffffff !important;
-  background-color: #000000 !important;
+  background-color: #012136 !important;
 }
 
 h1 {
@@ -52,7 +52,7 @@ h1 {
   margin: 0 auto;
   padding: 2rem;
   text-align: center;
-  background-color: #000000;
+  background-color: #012136;
   color: #ffffff;
 }
 
@@ -84,7 +84,8 @@ button {
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
-  background-color: #1a1a1a;
+  background-color: #023c5a;
+  color: #ffffff;
   cursor: pointer;
   transition: border-color 0.25s;
 }
@@ -99,6 +100,7 @@ button:focus-visible {
 /* 移除light模式，强制使用暗色模式 */
 
 button {
-  background-color: #333333;
+  background-color: #023c5a;
   color: #ffffff;
+  border-color: #024a70;
 }
